@@ -32,7 +32,6 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
 
   const { isPro, dateOptions } = cateringDashboardStats;
 
-  // Hitung ringkasan per slot pada tanggal terpilih agar angka porsi di tiap tombol slot selalu terlihat jelas
   const slotTotalsOnDate = useMemo(() => {
     const totals = {};
     managedCatering.slots.forEach((slot) => {
@@ -58,24 +57,24 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
   // =========================================================
   if (!isPro) {
     return (
-      <div className="flex-1 flex flex-col bg-white">
+      <div className="flex-1 flex flex-col bg-canvas pb-6">
         <header className="px-4 pt-4 pb-3.5 bg-console-navy text-white flex items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-bold text-white">Produksi &amp; Pengantaran</h1>
             <p className="text-xs text-sky-100 mt-0.5">
-              Rekap porsi masak otomatis &amp; rute kurir harian
+              Rekap porsi masak otomatis &amp; daftar antar kurir
             </p>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-semibold">
+          <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-bold">
             Fitur Pro
           </span>
         </header>
 
-        <div className="flex-1 p-4 flex flex-col justify-between gap-4 bg-slate-50">
-          {/* Preview Buram di Latar sebagai Gambaran Fitur */}
+        <div className="flex-1 px-3.5 pt-3.5 flex flex-col gap-3.5">
+          {/* Preview Buram Terbatas */}
           <div
             aria-hidden="true"
-            className="rounded-lg border border-slate-200 bg-white p-4 space-y-3 select-none pointer-events-none blur-[3px] opacity-55"
+            className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 select-none pointer-events-none blur-[3px] opacity-55 shadow-xs"
           >
             <div className="flex justify-between text-xs font-bold">
               <span>Hari Ini · Slot Siang</span>
@@ -102,37 +101,47 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
           </div>
 
           {/* Panel Kunci & CTA Upgrade ke Pro */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="w-10 h-10 rounded-lg bg-console-navy text-white flex items-center justify-center">
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-4 shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)]">
+            <div className="w-11 h-11 rounded-2xl bg-console-navy text-white flex items-center justify-center">
               <Lock className="w-5 h-5" aria-hidden="true" />
             </div>
 
             <div className="space-y-1.5">
               <h2 className="text-base font-bold text-slate-900">
-                Tab Produksi Terkunci pada Paket Free
+                Tab Produksi Terkunci di Paket Free
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Upgrade ke <strong>Paket Pro</strong> untuk mengotomatiskan hitungan dapur dan
-                checklist kurir pengantaran tanpa batas kuota pelanggan:
+                Upgrade ke <strong>Paket Pro</strong> untuk membuka hitungan masak otomatis dan
+                daftar antar kurir bebas salah porsi:
               </p>
             </div>
 
             <ul className="space-y-2 text-xs text-slate-700">
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Kuota pelanggan aktif tanpa batas (bebas dari batas 15 pelanggan)</span>
+                <CheckCircle2
+                  className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span>Kuota pelanggan aktif tanpa batas (bebas dari limit 15 pelanggan)</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <CheckCircle2
+                  className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>
-                  Rumus masak otomatis (<strong>Aktif − Skip Disetujui</strong>) beserta rekap
+                  Rumus masak otomatis (<strong>Aktif − Skip Disetujui</strong>) beserta highlight
                   catatan Tidak Pedas / Pisah Sambal
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <CheckCircle2
+                  className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>
-                  Daftar Antar kurir per kos dengan bukti tombol <strong>Tandai Terkirim</strong>
+                  Checklist kurir <strong>Daftar Antar</strong> per kos dengan tombol{' '}
+                  <strong>Tandai Terkirim</strong>
                 </span>
               </li>
             </ul>
@@ -141,7 +150,7 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
               <button
                 type="button"
                 onClick={onOpenProQris}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-md bg-brand-amber-strong hover:bg-amber-800 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer tabular-nums"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer tabular-nums shadow-xs"
               >
                 <Crown className="w-4 h-4" aria-hidden="true" />
                 Upgrade ke Pro — {formatRupiah(PRO_PLAN_PRICE)}/bln
@@ -150,7 +159,7 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="w-full min-h-[38px] px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
+                className="w-full min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
               >
                 <Settings className="w-3.5 h-3.5" aria-hidden="true" />
                 Atau buka Pengaturan untuk switch cepat demo
@@ -166,14 +175,14 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
   // STATE TERBUKA PENUH: MODE PAKET PRO (BR-05)
   // =========================================================
   return (
-    <div className="flex-1 flex flex-col bg-white">
-      {/* Header & Sub-tab */}
-      <header className="px-4 pt-4 pb-3 bg-console-navy text-white space-y-3">
+    <div className="flex-1 flex flex-col bg-canvas pb-6">
+      {/* Header Navy Gelap + Sub-Tab */}
+      <header className="px-4 pt-4 pb-3.5 bg-console-navy text-white space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h1 className="text-xl font-bold text-white">Produksi &amp; Pengantaran</h1>
             <p className="text-xs text-sky-100 mt-0.5">
-              Kalkulasi porsi dapur &amp; daftar pengantaran kurir
+              Kalkulasi porsi dapur &amp; checklist kurir harian
             </p>
           </div>
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-bold">
@@ -185,15 +194,15 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
         <div
           role="tablist"
           aria-label="Mode tampilan produksi"
-          className="grid grid-cols-2 gap-1.5 bg-console-navy-dark p-1 rounded-lg"
+          className="grid grid-cols-2 gap-1.5 bg-console-navy-dark p-1 rounded-xl"
         >
           <button
             type="button"
             role="tab"
             aria-selected={subTab === 'rekap'}
             onClick={() => setSubTab('rekap')}
-            className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
-              subTab === 'rekap' ? 'bg-white text-slate-900' : 'text-sky-100 hover:text-white'
+            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+              subTab === 'rekap' ? 'bg-white text-slate-900 shadow-xs' : 'text-sky-100 hover:text-white'
             }`}
           >
             <ChefHat className="w-3.5 h-3.5" aria-hidden="true" />
@@ -205,8 +214,8 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
             role="tab"
             aria-selected={subTab === 'delivery'}
             onClick={() => setSubTab('delivery')}
-            className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer tabular-nums ${
-              subTab === 'delivery' ? 'bg-white text-slate-900' : 'text-sky-100 hover:text-white'
+            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer tabular-nums ${
+              subTab === 'delivery' ? 'bg-white text-slate-900 shadow-xs' : 'text-sky-100 hover:text-white'
             }`}
           >
             <Truck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -215,9 +224,9 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
         </div>
       </header>
 
-      {/* Filter Bar Tanggal (Hari Ini / Besok / Lusa) & Slot (Pagi / Siang / Malam) */}
-      <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 space-y-2.5">
-        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Pilih tanggal produksi">
+      {/* Filter Bar Tanggal & Slot */}
+      <div className="px-3.5 py-3 bg-white border-b border-slate-200/80 space-y-2.5">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Pilih tanggal produksi">
           {dateOptions.map((opt) => {
             const active = selectedDate === opt.date;
             return (
@@ -226,10 +235,10 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedDate(opt.date)}
-                className={`min-h-[42px] px-2 py-1.5 rounded-md border text-center transition-colors duration-150 cursor-pointer ${
+                className={`min-h-[44px] px-2 py-1.5 rounded-xl border text-center transition-colors duration-150 cursor-pointer ${
                   active
-                    ? 'border-console-navy bg-slate-900 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-console-navy bg-console-navy text-white shadow-xs'
+                    : 'border-slate-200 bg-canvas text-slate-700 hover:bg-slate-200/60'
                 }`}
               >
                 <span className="block text-xs font-bold">{opt.shortLabel}</span>
@@ -245,7 +254,7 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
           })}
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Pilih slot waktu makan">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Pilih slot waktu makan">
           {managedCatering.slots.map((slot) => {
             const active = selectedSlotId === slot.id;
             const slotTotal = slotTotalsOnDate[slot.id] ?? 0;
@@ -255,14 +264,14 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedSlotId(slot.id)}
-                className={`min-h-[36px] px-2.5 py-1.5 rounded-full border text-xs font-medium inline-flex items-center justify-center gap-1 transition-colors duration-150 cursor-pointer tabular-nums ${
+                className={`min-h-[36px] px-2.5 py-1.5 rounded-full border-2 text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors duration-150 cursor-pointer tabular-nums ${
                   active
-                    ? 'border-brand-amber-strong bg-amber-100 text-amber-950 font-bold'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-brand-orange bg-orange-50 text-brand-orange'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 <span>{slot.label}</span>
-                <span className="text-[11px] opacity-80">({slotTotal})</span>
+                <span className="text-[11px] opacity-85">({slotTotal})</span>
               </button>
             );
           })}
@@ -271,103 +280,101 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
 
       {/* SUB-TAB 1: REKAP PORSI MASAK */}
       {subTab === 'rekap' ? (
-        <div className="flex-1 divide-y divide-slate-200">
-          {/* Blok Rumus Eksplisit BR-05 */}
-          <section className="px-4 py-5 space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
-                Kalkulasi Masak · Slot {selectedSlotMeta?.label} ({selectedSlotMeta?.time} WIB)
-              </h2>
+        <div className="px-3.5 pt-3.5 space-y-3.5">
+          {/* Kartu Rumus Eksplisit BR-05 */}
+          <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
+            <h2 className="text-sm font-bold text-slate-900">
+              Kalkulasi Masak · Slot {selectedSlotMeta?.label} ({selectedSlotMeta?.time} WIB)
+            </h2>
+
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-canvas border border-slate-200/80 py-3 px-1.5">
+                <span className="block text-[10px] font-semibold text-slate-500">
+                  Langganan Aktif
+                </span>
+                <span className="block text-xl font-bold text-slate-900 tabular-nums font-display mt-0.5">
+                  {summary.activeCount}
+                </span>
+              </div>
+              <div className="rounded-xl bg-rose-50/70 border border-rose-200/80 py-3 px-1.5">
+                <span className="block text-[10px] font-semibold text-rose-800">
+                  Skip Disetujui
+                </span>
+                <span className="block text-xl font-bold text-rose-700 tabular-nums font-display mt-0.5">
+                  &minus;{summary.approvedSkipCount}
+                </span>
+              </div>
+              <div className="rounded-xl bg-console-navy text-white py-3 px-1.5">
+                <span className="block text-[10px] font-semibold text-sky-100">Total Masak</span>
+                <span className="block text-2xl font-bold text-white tabular-nums font-display mt-0.5">
+                  {summary.totalCookCount}
+                </span>
+              </div>
             </div>
 
-            <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
-              <div className="grid grid-cols-3 divide-x divide-slate-200 text-center py-3.5">
-                <div className="px-2">
-                  <span className="block text-[11px] text-slate-600">Langganan Aktif</span>
-                  <span className="block text-xl font-bold text-slate-900 tabular-nums font-display mt-0.5">
-                    {summary.activeCount}
-                  </span>
-                </div>
-                <div className="px-2">
-                  <span className="block text-[11px] text-slate-600">Skip Disetujui</span>
-                  <span className="block text-xl font-bold text-rose-700 tabular-nums font-display mt-0.5">
-                    &minus;{summary.approvedSkipCount}
-                  </span>
-                </div>
-                <div className="px-2 bg-amber-50/70">
-                  <span className="block text-[11px] font-semibold text-amber-950">
-                    Total Masak
-                  </span>
-                  <span className="block text-2xl font-bold text-amber-950 tabular-nums font-display mt-0.5">
-                    {summary.totalCookCount}
-                  </span>
-                </div>
-              </div>
-
-              <div className="px-3.5 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-600 text-center tabular-nums">
-                Rumus: {summary.activeCount} Langganan Aktif &minus; {summary.approvedSkipCount} Skip
-                Disetujui = <strong className="text-slate-900">{summary.totalCookCount} Porsi Masak</strong>
-              </div>
+            <div className="px-3 py-2 rounded-xl bg-canvas text-[11px] text-slate-600 text-center tabular-nums">
+              Rumus: <strong>{summary.activeCount}</strong> Langganan Aktif &minus;{' '}
+              <strong>{summary.approvedSkipCount}</strong> Skip Disetujui ={' '}
+              <strong className="text-console-navy">{summary.totalCookCount} Porsi Masak</strong>
             </div>
 
             {summary.pendingSkipCount > 0 && (
-              <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 flex items-start gap-2 text-xs text-amber-950">
-                <Clock className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-start gap-2 text-xs text-amber-950">
+                <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="leading-relaxed">
-                  Terdapat <strong>{summary.pendingSkipCount} pengajuan Skip Menunggu</strong> pada
-                  slot ini. Porsi masak belum dikurangi sampai Anda menyetujuinya di tab Pesanan.
+                  Ada <strong>{summary.pendingSkipCount} pengajuan Skip Menunggu</strong> pada slot
+                  ini. Angka masak belum berkurang sampai disetujui di tab Pesanan.
                 </p>
               </div>
             )}
           </section>
 
-          {/* Rincian per Varian Menu */}
-          <section className="px-4 py-5 space-y-2.5">
+          {/* Kartu Rincian per Varian */}
+          <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-2.5">
             <h2 className="text-sm font-bold text-slate-900">Rincian per Varian Paket</h2>
             {summary.variantBreakdown.length === 0 ? (
               <p className="text-xs text-slate-600">Tidak ada porsi masak pada slot ini.</p>
             ) : (
-              <div className="border border-slate-200 rounded-lg divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100">
                 {summary.variantBreakdown.map((v) => (
                   <div
                     key={v.name}
-                    className="px-3.5 py-2.5 flex items-center justify-between text-xs"
+                    className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between text-xs"
                   >
-                    <span className="font-medium text-slate-800">{v.name}</span>
-                    <span className="font-bold text-slate-900 tabular-nums">{v.count} porsi</span>
+                    <span className="font-semibold text-slate-800">{v.name}</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-canvas font-bold text-slate-900 tabular-nums">
+                      {v.count} porsi
+                    </span>
                   </div>
                 ))}
               </div>
             )}
           </section>
 
-          {/* Rekap Catatan Preferensi Khusus */}
-          <section className="px-4 py-5 space-y-2.5">
-            <h2 className="text-sm font-bold text-slate-900">Rekap Catatan Preferensi Dapur</h2>
-            <div className="border border-slate-200 rounded-lg divide-y divide-slate-100">
+          {/* Kartu Highlight Catatan Khusus Dapur */}
+          <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
+            <h2 className="text-sm font-bold text-slate-900">Catatan Khusus Dapur</h2>
+            <div className="flex flex-wrap gap-2">
               {summary.preferenceBreakdown.map((pref) => (
-                <div
+                <span
                   key={pref.label}
-                  className="px-3.5 py-2.5 flex items-center justify-between text-xs bg-amber-50/40"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold tabular-nums"
                 >
-                  <span className="font-semibold text-amber-950">{pref.label}</span>
-                  <span className="font-bold text-amber-950 tabular-nums">
+                  <span>{pref.label}</span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-white/80 text-amber-950 text-[11px]">
                     {pref.count} porsi
                   </span>
-                </div>
-              ))}
-              <div className="px-3.5 py-2.5 flex items-center justify-between text-xs">
-                <span className="text-slate-600">Porsi Standar (tanpa catatan khusus)</span>
-                <span className="font-semibold text-slate-900 tabular-nums">
-                  {summary.withoutSpecialNoteCount} porsi
                 </span>
-              </div>
+              ))}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-canvas border border-slate-200 text-slate-700 text-xs font-semibold tabular-nums">
+                Standar: {summary.withoutSpecialNoteCount} porsi
+              </span>
             </div>
 
             <button
               type="button"
               onClick={() => setSubTab('delivery')}
-              className="w-full min-h-[42px] mt-2 px-4 py-2 rounded-md bg-console-navy hover:bg-console-navy-dark text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer tabular-nums"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-console-navy hover:bg-console-navy-dark text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer tabular-nums"
             >
               <Truck className="w-4 h-4" aria-hidden="true" />
               Buka Daftar Antar Slot {selectedSlotMeta?.label} ({summary.totalCookCount} Tujuan)
@@ -375,61 +382,69 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
           </section>
         </div>
       ) : (
-        /* SUB-TAB 2: DAFTAR ANTAR KURIR */
-        <div className="flex-1 flex flex-col">
-          <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 text-xs">
-            <span className="text-slate-700 font-medium">
+        /* SUB-TAB 2: DAFTAR ANTAR KURIR (1-Second Scannable Cards) */
+        <div className="px-3.5 pt-3.5 space-y-3">
+          <div className="flex items-center justify-between px-0.5 text-xs">
+            <span className="font-bold text-slate-700">
               {formatDateIndo(selectedDate, { includeDay: false, includeRelative: true })} · Slot{' '}
               {selectedSlotMeta?.label}
             </span>
-            <span className="font-bold text-emerald-800 tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 tabular-nums">
               {summary.deliveredCount}/{summary.totalCookCount} Terkirim
             </span>
           </div>
 
           {summary.approvedSkipCount > 0 && (
-            <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 text-[11px] text-slate-600">
+            <div className="rounded-xl px-3 py-2 bg-white border border-slate-200 text-[11px] text-slate-600">
               {summary.approvedSkipCount} pelanggan yang skip-nya telah disetujui otomatis
               dikeluarkan dari daftar antar ini.
             </div>
           )}
 
           {summary.deliveries.length === 0 ? (
-            <div className="flex-1 px-6 py-14 text-center space-y-2">
+            <div className="bg-white rounded-2xl p-8 text-center space-y-2 shadow-xs">
               <p className="text-sm font-bold text-slate-900">Tidak Ada Pengantaran pada Slot Ini</p>
               <p className="text-xs text-slate-600">
                 Pilih slot waktu makan lain untuk melihat daftar alamat pengantaran mahasiswa.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="space-y-2.5">
               {summary.deliveries.map((item) => {
                 const isDelivered = item.status === 'Terkirim';
 
                 return (
-                  <div key={item.id} className="px-4 py-3.5 space-y-2.5 bg-white">
+                  <article
+                    key={item.id}
+                    className={`bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border space-y-3 ${
+                      isDelivered ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/70'
+                    }`}
+                  >
+                    {/* Baris 1: Nama Tebal + Varian + Status/Tombol */}
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-sm font-bold text-slate-900">{item.customerName}</h2>
+                          <h2 className="text-base font-bold text-slate-900 leading-tight">
+                            {item.customerName}
+                          </h2>
                           {item.isCurrentStudent && (
-                            <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-950 text-[10px] font-semibold">
-                              Mahasiswa Demo
+                            <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-950 text-[10px] font-bold">
+                              Akun Demo
                             </span>
                           )}
                           {item.status === 'Skip Menunggu' && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-950 text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 text-[10px] font-bold">
                               Skip Menunggu
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-700 mt-0.5">
-                          Varian <strong>{item.variantName}</strong>
+                        <p className="text-xs font-semibold text-slate-600 mt-0.5">
+                          Paket {item.variantName}
                         </p>
                       </div>
 
                       {isDelivered ? (
-                        <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">
+                        <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           Terkirim
                         </span>
@@ -437,7 +452,7 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
                         <button
                           type="button"
                           onClick={() => markDeliveryDelivered(item.id)}
-                          className="shrink-0 min-h-[38px] px-3 py-1.5 rounded-md bg-console-navy hover:bg-console-navy-dark text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
+                          className="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-console-navy hover:bg-console-navy-dark text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
                         >
                           <Truck className="w-3.5 h-3.5" aria-hidden="true" />
                           Tandai Terkirim
@@ -445,12 +460,13 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
                       )}
                     </div>
 
+                    {/* Highlight Chip Catatan Khusus (mudah dipindai < 1 detik) */}
                     {item.preferences.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {item.preferences.map((pref) => (
                           <span
                             key={pref}
-                            className="px-2 py-0.5 rounded-sm bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-semibold"
+                            className="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold"
                           >
                             {pref}
                           </span>
@@ -458,17 +474,18 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
                       </div>
                     )}
 
-                    <div className="flex items-start gap-1.5 text-xs text-slate-700 leading-relaxed">
+                    {/* Alamat Kos Tebal + Catatan Titip */}
+                    <div className="rounded-xl bg-canvas px-3 py-2.5 flex items-start gap-2 text-xs">
                       <MapPin
-                        className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"
+                        className="w-4 h-4 text-console-navy shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
-                      <div>
-                        <p className="font-medium text-slate-800">{item.address}</p>
-                        <p className="text-slate-600">Titip: {item.dropoffNote}</p>
+                      <div className="min-w-0">
+                        <p className="font-bold text-slate-900 leading-snug">{item.address}</p>
+                        <p className="text-slate-600 mt-0.5">Titip: {item.dropoffNote}</p>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>

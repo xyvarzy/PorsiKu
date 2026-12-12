@@ -57,7 +57,7 @@ function SimulatedQrSvg() {
         width="48"
         height="22"
         rx="4"
-        fill="#b45309"
+        fill="#ea580c"
       />
       <text
         x={size / 2}
@@ -103,7 +103,7 @@ export default function QrisModal({
   const btnClass =
     accentVariant === 'catering'
       ? 'bg-console-navy hover:bg-console-navy-dark text-white'
-      : 'bg-brand-amber-strong hover:bg-amber-800 text-white';
+      : 'bg-brand-orange hover:bg-brand-orange-dark text-white';
 
   return (
     <dialog
@@ -116,7 +116,7 @@ export default function QrisModal({
         if (e.target === dialogRef.current) onClose();
       }}
       aria-labelledby="qris-modal-title"
-      className="m-auto w-[calc(100%-32px)] max-w-[360px] rounded-xl bg-white text-slate-900 p-0 border border-slate-200 shadow-xl backdrop:bg-slate-950/55"
+      className="m-auto w-[calc(100%-32px)] max-w-[360px] rounded-2xl bg-white text-slate-900 p-0 border border-slate-200 shadow-2xl backdrop:bg-slate-950/60"
     >
       <div className="p-5 space-y-4">
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">

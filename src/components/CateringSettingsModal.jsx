@@ -38,7 +38,7 @@ export default function CateringSettingsModal({ isOpen, onClose, onRequestProQri
         if (e.target === dialogRef.current) onClose();
       }}
       aria-labelledby="catering-settings-title"
-      className="m-auto w-[calc(100%-32px)] max-w-[360px] rounded-xl bg-white text-slate-900 p-0 border border-slate-200 shadow-xl backdrop:bg-slate-950/55"
+      className="m-auto w-[calc(100%-32px)] max-w-[360px] rounded-2xl bg-white text-slate-900 p-0 border border-slate-200 shadow-2xl backdrop:bg-slate-950/60"
     >
       <div className="p-5 space-y-5">
         <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -81,10 +81,10 @@ export default function CateringSettingsModal({ isOpen, onClose, onRequestProQri
                   type="button"
                   aria-pressed={selected}
                   onClick={() => updateCutoffHours(opt.hours)}
-                  className={`min-h-[56px] p-2.5 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
+                  className={`min-h-[56px] p-2.5 rounded-xl border text-left transition-colors duration-150 cursor-pointer ${
                     selected
-                      ? 'border-console-navy bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                      ? 'border-console-navy bg-console-navy text-white'
+                      : 'border-slate-200 bg-canvas text-slate-800 hover:bg-slate-200/60'
                   }`}
                 >
                   <span className="block text-sm font-bold tabular-nums">{opt.label}</span>
@@ -121,10 +121,10 @@ export default function CateringSettingsModal({ isOpen, onClose, onRequestProQri
               type="button"
               aria-pressed={!isPro}
               onClick={() => setCateringPlan('free')}
-              className={`min-h-[54px] p-2.5 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
+              className={`min-h-[54px] p-2.5 rounded-xl border text-left transition-colors duration-150 cursor-pointer ${
                 !isPro
-                  ? 'border-console-navy bg-slate-900 text-white'
-                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                  ? 'border-console-navy bg-console-navy text-white'
+                  : 'border-slate-200 bg-canvas text-slate-800 hover:bg-slate-200/60'
               }`}
             >
               <span className="block text-xs font-bold">Paket Free</span>
@@ -137,10 +137,10 @@ export default function CateringSettingsModal({ isOpen, onClose, onRequestProQri
               type="button"
               aria-pressed={isPro}
               onClick={() => setCateringPlan('pro')}
-              className={`min-h-[54px] p-2.5 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
+              className={`min-h-[54px] p-2.5 rounded-xl border text-left transition-colors duration-150 cursor-pointer ${
                 isPro
-                  ? 'border-amber-700 bg-amber-50 text-amber-950'
-                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                  ? 'border-brand-orange bg-orange-50 text-orange-950'
+                  : 'border-slate-200 bg-canvas text-slate-800 hover:bg-slate-200/60'
               }`}
             >
               <span className="block text-xs font-bold">Paket Pro</span>
@@ -157,7 +157,7 @@ export default function CateringSettingsModal({ isOpen, onClose, onRequestProQri
                 onClose();
                 onRequestProQris();
               }}
-              className="w-full min-h-[40px] px-3 py-2 rounded-md border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-orange-300 bg-orange-50 hover:bg-orange-100 text-brand-orange text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
             >
               <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
               Upgrade Pro via QRIS Simulasi ({formatRupiah(PRO_PLAN_PRICE)}/bln)
@@ -168,7 +168,7 @@ export default function CateringSettingsModal({ isOpen, onClose, onRequestProQri
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[44px] px-4 py-2.5 rounded-md bg-console-navy hover:bg-console-navy-dark text-white text-sm font-semibold transition-colors duration-150 cursor-pointer"
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-console-navy hover:bg-console-navy-dark text-white text-sm font-bold transition-colors duration-150 cursor-pointer"
         >
           Selesai
         </button>

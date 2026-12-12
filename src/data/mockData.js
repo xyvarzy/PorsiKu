@@ -130,6 +130,99 @@ export function getCateringPriceRange(catering) {
   };
 }
 
+export const DEFAULT_MENU_IMAGE = '/images/menus/rina-reguler.webp';
+
+// Mapping gambar ilustrasi per varian / mitra (aman terhadap state lama di localStorage)
+const VARIANT_IMAGE_FALLBACKS = {
+  reguler: {
+    src: '/images/menus/rina-reguler.webp',
+    alt: 'Contoh penyajian paket Reguler: nasi putih, ayam bakar kecap, tempe goreng, sayur asem, dan sambal',
+  },
+  hemat: {
+    src: '/images/menus/rina-hemat.webp',
+    alt: 'Contoh penyajian paket Hemat Anak Kos: nasi putih, telur balado, oseng kacang panjang tempe, dan kerupuk',
+  },
+  protein: {
+    src: '/images/menus/rina-protein.webp',
+    alt: 'Contoh penyajian paket Tinggi Protein: nasi putih, dada ayam panggang rempah, telur rebus, brokoli dan wortel kukus',
+  },
+  'bento-reguler': {
+    src: '/images/menus/bento-kos.webp',
+    alt: 'Contoh penyajian Bento Harian: nasi wijen, chicken katsu dan teriyaki, salad kol wortel, serta tamagoyaki',
+  },
+  'bento-spesial': {
+    src: '/images/menus/bento-kos.webp',
+    alt: 'Contoh penyajian Bento Spesial Double Lauk: nasi wijen, katsu dan teriyaki lengkap dengan salad segar',
+  },
+  'sehat-seimbang': {
+    src: '/images/menus/warung-sehat.webp',
+    alt: 'Contoh penyajian Warung Sehat: nasi merah, ayam panggang serai, urap sayur segar, dan potongan pepaya',
+  },
+  'ekstra-serat': {
+    src: '/images/menus/warung-sehat.webp',
+    alt: 'Contoh penyajian paket Ekstra Protein dan Serat: nasi merah, olahan ayam rendah minyak, sayur kukus, dan buah',
+  },
+  'rames-bunda': {
+    src: '/images/menus/dapur-bunda.webp',
+    alt: 'Contoh penyajian Rames Rumahan: nasi putih, ayam goreng kalasan, tahu tempe, tumis sayur, dan sambal kentang',
+  },
+  'komplit-bunda': {
+    src: '/images/menus/dapur-bunda.webp',
+    alt: 'Contoh penyajian Lauk Komplit Bunda: nasi rames porsi penuh dengan ayam kalasan, tahu tempe, dan sayur rumahan',
+  },
+};
+
+const CATERING_IMAGE_FALLBACKS = {
+  'catering-1': {
+    src: '/images/menus/rina-reguler.webp',
+    alt: 'Hidangan rumahan Dapur Mbak Rina: ayam bakar kecap, tempe goreng, sayur asem, dan sambal',
+    rating: 4.9,
+  },
+  'catering-2': {
+    src: '/images/menus/bento-kos.webp',
+    alt: 'Kotak Bento Kos Undip: chicken katsu, chicken teriyaki, salad kol wortel, dan tamagoyaki',
+    rating: 4.8,
+  },
+  'catering-3': {
+    src: '/images/menus/warung-sehat.webp',
+    alt: 'Menu sehat Warung Sehat Bulusan: nasi merah, ayam panggang serai, urap sayur, dan pepaya',
+    rating: 4.8,
+  },
+  'catering-4': {
+    src: '/images/menus/dapur-bunda.webp',
+    alt: 'Nasi rames Dapur Bunda Banyumanik: ayam goreng kalasan, tahu tempe, sayur, dan sambal kentang',
+    rating: 4.7,
+  },
+};
+
+export function getCateringDisplayMeta(catering) {
+  const fallback = CATERING_IMAGE_FALLBACKS[catering?.id] || CATERING_IMAGE_FALLBACKS['catering-1'];
+  return {
+    image: catering?.image || fallback.src,
+    imageAlt: catering?.imageAlt || fallback.alt,
+    rating: catering?.rating ?? fallback.rating,
+  };
+}
+
+export function getVariantImageMeta(cateringId, variant) {
+  if (variant?.imageUrl) {
+    return {
+      src: variant.imageUrl,
+      alt: variant.imageAlt || `Ilustrasi contoh menu varian ${variant.name}`,
+    };
+  }
+  if (variant?.id && VARIANT_IMAGE_FALLBACKS[variant.id]) {
+    return VARIANT_IMAGE_FALLBACKS[variant.id];
+  }
+  if (cateringId && CATERING_IMAGE_FALLBACKS[cateringId]) {
+    return CATERING_IMAGE_FALLBACKS[cateringId];
+  }
+  return {
+    src: DEFAULT_MENU_IMAGE,
+    alt: `Ilustrasi contoh menu ${variant?.name || 'katering PorsiKu'}`,
+  };
+}
+
 export const INITIAL_STUDENT_PROFILE = {
   id: 'cust-vito',
   name: 'Vito Pratama',
@@ -146,6 +239,9 @@ export const INITIAL_CATERINGS = [
     name: 'Dapur Mbak Rina',
     isManagedPartner: true,
     area: 'Tembalang',
+    rating: 4.9,
+    image: '/images/menus/rina-reguler.webp',
+    imageAlt: 'Hidangan rumahan Dapur Mbak Rina: ayam bakar kecap, tempe goreng, sayur asem, dan sambal',
     address: 'Jl. Sirojudin Gang Mangga No. 12, Tembalang',
     operationalDays: [1, 2, 3, 4, 5, 6],
     operationalLabel: 'Senin–Sabtu (Minggu libur)',
@@ -164,6 +260,9 @@ export const INITIAL_CATERINGS = [
         name: 'Reguler',
         priceDelta: 0,
         active: true,
+        imageUrl: '/images/menus/rina-reguler.webp',
+        imageAlt:
+          'Contoh penyajian paket Reguler: nasi putih, ayam bakar kecap, tempe goreng, sayur asem, dan sambal',
         description: 'Nasi putih hangat, lauk utama harian, sayur segar, lauk pendamping, dan sambal terpisah.',
         sampleMenu: [
           { day: 'Senin', menu: 'Ayam Bakar Kecap, Sayur Asem Segar, Tempe Goreng, Sambal Terasi' },
@@ -178,6 +277,9 @@ export const INITIAL_CATERINGS = [
         name: 'Hemat Anak Kos',
         priceDelta: -2000,
         active: true,
+        imageUrl: '/images/menus/rina-hemat.webp',
+        imageAlt:
+          'Contoh penyajian paket Hemat Anak Kos: nasi putih, telur balado, oseng kacang panjang tempe, dan kerupuk',
         description: 'Porsi pas ramah kantong mahasiswa dengan variasi telur, ayam potong kos, tempe/tahu, dan sayur.',
         sampleMenu: [
           { day: 'Senin', menu: 'Telur Balado Utuh, Oseng Kacang Panjang Tempe, Kerupuk' },
@@ -192,6 +294,9 @@ export const INITIAL_CATERINGS = [
         name: 'Tinggi Protein',
         priceDelta: 3000,
         active: true,
+        imageUrl: '/images/menus/rina-protein.webp',
+        imageAlt:
+          'Contoh penyajian paket Tinggi Protein: nasi putih, dada ayam panggang rempah, telur rebus, brokoli dan wortel kukus',
         description: 'Porsi ekstra lauk hewani (dada ayam/ikan/telur) dengan olahan rendah minyak untuk mahasiswa aktif.',
         sampleMenu: [
           { day: 'Senin', menu: 'Dada Ayam Panggang Rempah, Telur Rebus, Brokoli Wortel Kukus' },
@@ -208,6 +313,9 @@ export const INITIAL_CATERINGS = [
     name: 'Bento Kos Undip',
     isManagedPartner: false,
     area: 'Tembalang',
+    rating: 4.8,
+    image: '/images/menus/bento-kos.webp',
+    imageAlt: 'Kotak Bento Kos Undip: chicken katsu, chicken teriyaki, salad kol wortel, dan tamagoyaki',
     address: 'Jl. Gondang Timur IV No. 7, Tembalang',
     operationalDays: [1, 2, 3, 4, 5, 6],
     operationalLabel: 'Senin–Sabtu (Minggu libur)',
@@ -256,6 +364,9 @@ export const INITIAL_CATERINGS = [
     name: 'Warung Sehat Bulusan',
     isManagedPartner: false,
     area: 'Tembalang',
+    rating: 4.8,
+    image: '/images/menus/warung-sehat.webp',
+    imageAlt: 'Menu sehat Warung Sehat Bulusan: nasi merah, ayam panggang serai, urap sayur, dan pepaya',
     address: 'Jl. Bulusan Selatan Raya No. 23, Tembalang',
     operationalDays: [1, 2, 3, 4, 5],
     operationalLabel: 'Senin–Jumat (Sabtu–Minggu libur)',
@@ -304,6 +415,9 @@ export const INITIAL_CATERINGS = [
     name: 'Dapur Bunda Banyumanik',
     isManagedPartner: false,
     area: 'Banyumanik',
+    rating: 4.7,
+    image: '/images/menus/dapur-bunda.webp',
+    imageAlt: 'Nasi rames Dapur Bunda Banyumanik: ayam goreng kalasan, tahu tempe, sayur, dan sambal kentang',
     address: 'Jl. Karangrejo Raya No. 41, Banyumanik',
     operationalDays: [1, 2, 3, 4, 5, 6],
     operationalLabel: 'Senin–Sabtu (Minggu libur)',

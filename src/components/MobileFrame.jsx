@@ -17,21 +17,21 @@ export default function MobileFrame({ children, bottomNav }) {
   };
 
   return (
-    <div className="min-h-dvh w-full bg-slate-100 sm:py-5 flex flex-col items-center justify-center">
-      <div className="w-full max-w-[390px] h-dvh sm:h-[844px] sm:max-h-[94dvh] bg-white sm:border sm:border-slate-200/90 sm:rounded-2xl sm:shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)] flex flex-col overflow-hidden relative">
-        {/* Demo Control Bar tipis di atas aplikasi */}
+    <div className="min-h-dvh w-full bg-[#E8ECF1] sm:py-5 flex flex-col items-center justify-center">
+      <div className="w-full max-w-[390px] h-dvh sm:h-[844px] sm:max-h-[94dvh] bg-canvas sm:border sm:border-slate-300/80 sm:rounded-[28px] sm:shadow-[0_24px_48px_-16px_rgba(15,23,42,0.2)] flex flex-col overflow-hidden relative">
+        {/* Demo Control Bar tipis dan rapi di bagian paling atas */}
         <div
           role="region"
           aria-label="Kontrol Simulasi Prototipe"
-          className="shrink-0 bg-slate-900 text-slate-100 px-2.5 py-1.5 flex items-center justify-between gap-1.5 border-b border-slate-800 z-30"
+          className="shrink-0 bg-slate-950 text-slate-100 px-2.5 py-1.5 flex items-center justify-between gap-1.5 border-b border-slate-800 z-30"
         >
-          <div className="inline-flex items-center rounded-md bg-slate-800 p-0.5">
+          <div className="inline-flex items-center rounded-lg bg-slate-800/90 p-0.5">
             <button
               type="button"
               onClick={() => setActiveRole('student')}
-              className={`whitespace-nowrap px-2 py-1 rounded text-[11px] font-medium transition-colors duration-150 cursor-pointer inline-flex items-center gap-1 ${
+              className={`whitespace-nowrap px-2 py-1 rounded-md text-[11px] font-semibold transition-colors duration-150 cursor-pointer inline-flex items-center gap-1 ${
                 activeRole === 'student'
-                  ? 'bg-brand-amber-strong text-white'
+                  ? 'bg-brand-orange text-white shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -41,9 +41,9 @@ export default function MobileFrame({ children, bottomNav }) {
             <button
               type="button"
               onClick={() => setActiveRole('catering')}
-              className={`whitespace-nowrap px-2 py-1 rounded text-[11px] font-medium transition-colors duration-150 cursor-pointer inline-flex items-center gap-1 ${
+              className={`whitespace-nowrap px-2 py-1 rounded-md text-[11px] font-semibold transition-colors duration-150 cursor-pointer inline-flex items-center gap-1 ${
                 activeRole === 'catering'
-                  ? 'bg-console-navy text-white'
+                  ? 'bg-console-navy text-white shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -60,9 +60,9 @@ export default function MobileFrame({ children, bottomNav }) {
           <button
             type="button"
             onClick={handleResetClick}
-            className={`whitespace-nowrap px-2 py-1 rounded text-[11px] font-medium transition-colors duration-150 cursor-pointer inline-flex items-center gap-1 ${
+            className={`whitespace-nowrap px-2 py-1 rounded-md text-[11px] font-medium transition-colors duration-150 cursor-pointer inline-flex items-center gap-1 ${
               confirmReset
-                ? 'bg-rose-600 text-white'
+                ? 'bg-rose-600 text-white font-semibold'
                 : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
             }`}
             title="Kembalikan data ke kondisi awal demo"
@@ -73,7 +73,7 @@ export default function MobileFrame({ children, bottomNav }) {
         </div>
 
         {/* Area Konten Utama Layar */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden mobile-scroll bg-white flex flex-col">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden mobile-scroll bg-canvas flex flex-col">
           {children}
         </main>
 

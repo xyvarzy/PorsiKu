@@ -65,14 +65,14 @@ export default function BottomNav() {
   return (
     <nav
       aria-label={isStudent ? 'Navigasi Utama Mahasiswa' : 'Navigasi Utama Mitra Katering'}
-      className="shrink-0 bg-white border-t border-slate-200 px-1 pb-[env(safe-area-inset-bottom)] z-20"
+      className="shrink-0 bg-white border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.05)] px-1 pb-[env(safe-area-inset-bottom)] z-30"
     >
       <div className="grid grid-cols-4">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
-          const activeColor = isStudent ? 'text-brand-amber-strong' : 'text-console-navy';
-          const indicatorBg = isStudent ? 'bg-brand-amber-strong' : 'bg-console-navy';
+          const activeColor = isStudent ? 'text-brand-orange' : 'text-console-navy';
+          const activePillBg = isStudent ? 'bg-orange-50' : 'bg-slate-100';
 
           return (
             <button
@@ -80,39 +80,40 @@ export default function BottomNav() {
               type="button"
               onClick={() => onSelect(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative min-h-[56px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 transition-colors duration-150 cursor-pointer ${
+              className={`relative min-h-[60px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 transition-colors duration-150 cursor-pointer ${
                 isActive ? activeColor : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              {isActive && (
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-0 inset-x-5 h-0.5 rounded-b ${indicatorBg}`}
-                />
-              )}
-
-              <span className="relative inline-flex items-center justify-center">
+              <span
+                className={`relative inline-flex items-center justify-center w-11 h-7 rounded-full transition-colors duration-150 ${
+                  isActive ? activePillBg : 'bg-transparent'
+                }`}
+              >
                 <Icon
                   className="w-5 h-5"
-                  strokeWidth={isActive ? 2.25 : 1.9}
+                  strokeWidth={isActive ? 2.3 : 1.9}
                   aria-hidden="true"
                 />
                 {item.badge && (
-                  <span className="absolute -top-1.5 -right-3.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-semibold inline-flex items-center justify-center tabular-nums">
+                  <span
+                    className={`absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center tabular-nums shadow-xs ${
+                      isStudent ? 'bg-emerald-600' : 'bg-brand-orange'
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 )}
                 {item.locked && (
                   <span
                     title="Fitur Paket Pro"
-                    className="absolute -top-1 -right-2.5 w-4 h-4 rounded-full bg-slate-200 text-slate-700 inline-flex items-center justify-center"
+                    className="absolute -top-0.5 right-0 w-4 h-4 rounded-full bg-slate-200 text-slate-700 inline-flex items-center justify-center"
                   >
                     <Lock className="w-2.5 h-2.5" aria-hidden="true" />
                   </span>
                 )}
               </span>
 
-              <span className={`text-[11px] leading-none ${isActive ? 'font-semibold' : 'font-medium'}`}>
+              <span className={`text-[11px] leading-none ${isActive ? 'font-bold' : 'font-medium'}`}>
                 {item.label}
               </span>
             </button>

@@ -5,23 +5,29 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Clock,
   Lock,
   MapPin,
   Search,
+  ShieldCheck,
   Sparkles,
+  Star,
   Utensils,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import QrisModal from '../../components/QrisModal';
 import {
+  DEFAULT_MENU_IMAGE,
   PERIOD_OPTIONS,
   PREFERENCE_OPTIONS,
   formatDateIndo,
   formatRupiah,
+  getCateringDisplayMeta,
   getCateringPriceRange,
+  getVariantImageMeta,
 } from '../../data/mockData';
 
 const AREA_FILTERS = ['Semua', 'Tembalang', 'Banyumanik'];
@@ -31,6 +37,22 @@ const SLOT_FILTERS = [
   { id: 'siang', label: 'Siang' },
   { id: 'malam', label: 'Malam' },
 ];
+
+function FoodPhoto({ src, alt, className = '' }) {
+  return (
+    <img
+      src={src || DEFAULT_MENU_IMAGE}
+      alt={alt}
+      loading="lazy"
+      onError={(e) => {
+        if (e.currentTarget.dataset.fallbackApplied) return;
+        e.currentTarget.dataset.fallbackApplied = '1';
+        e.currentTarget.src = DEFAULT_MENU_IMAGE;
+      }}
+      className={className}
+    />
+  );
+}
 
 export default function ExplorePage() {
   const {
@@ -204,43 +226,65 @@ export default function ExplorePage() {
   };
 
   // =========================================================
-  // VIEW 2: DETAIL MITRA KATERING
+  // VIEW 2: DETAIL MITRA KATERING (HERO IMAGE + FLOATING BACK)
   // =========================================================
   if (view === 'detail' && selectedCatering) {
     const subscribeEligibility = canSubscribeToCatering(selectedCatering.id);
     const priceRange = getCateringPriceRange(selectedCatering);
+    const displayMeta = getCateringDisplayMeta(selectedCatering);
     const activeVariants = selectedCatering.variants.filter((v) => v.active !== false);
     const currentPreviewVariant =
       activeVariants.find((v) => v.id === previewVariantId) || activeVariants[0];
+    const previewImg = getVariantImageMeta(selectedCatering.id, currentPreviewVariant);
 
     return (
-      <div className="flex-1 flex flex-col bg-white">
-        {/* Top Bar Detail */}
-        <header className="sticky top-0 z-20 bg-white border-b border-slate-200 px-3 py-2.5 flex items-center gap-2">
+      <div className="flex-1 flex flex-col bg-canvas">
+        {/* Hero Food Image dengan Floating Back Button */}
+        <div className="relative h-52 w-full bg-slate-200 shrink-0 overflow-hidden">
+          <FoodPhoto
+            src={displayMeta.image}
+            alt={displayMeta.imageAlt}
+            className="w-full h-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/60 to-transparent"
+          />
+
           <button
             type="button"
             onClick={() => setView('list')}
-            className="min-h-[40px] px-2.5 py-1.5 rounded-md text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
+            aria-label="Kembali ke daftar katering"
+            className="absolute top-3 left-3 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-900 shadow-md inline-flex items-center justify-center transition-colors duration-150 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            Daftar Katering
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-        </header>
 
-        <div className="flex-1 divide-y divide-slate-200">
-          {/* Identitas Mitra */}
-          <section className="px-4 py-5 space-y-3">
-            <div className="flex items-start justify-between gap-2">
+          <div className="absolute bottom-5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-xs tabular-nums">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+              {displayMeta.rating.toFixed(1)}
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-slate-950/75 text-white text-[11px] font-semibold">
+              {selectedCatering.area}
+            </span>
+          </div>
+        </div>
+
+        {/* Kartu Konten Detail */}
+        <div className="flex-1 -mt-3 relative z-10 px-3.5 pb-6 space-y-3">
+          {/* Kartu Identitas Mitra */}
+          <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
+            <div>
               <h1 className="text-xl font-bold text-slate-900">{selectedCatering.name}</h1>
-              <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
-                {selectedCatering.area}
-              </span>
+              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                {selectedCatering.tagline}
+              </p>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed">{selectedCatering.tagline}</p>
 
-            <dl className="pt-1 space-y-2 text-xs text-slate-700">
+            <dl className="pt-2 border-t border-slate-100 space-y-2 text-xs text-slate-700">
               <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" aria-hidden="true" />
+                <MapPin className="w-4 h-4 text-brand-orange shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <dt className="sr-only">Alamat Dapur</dt>
                   <dd>{selectedCatering.address}</dd>
@@ -261,46 +305,44 @@ export default function ExplorePage() {
                 <div>
                   <dt className="sr-only">Aturan Cut-Off Skip</dt>
                   <dd>
-                    Pengajuan skip maksimal{' '}
+                    Batas skip fleksibel{' '}
                     <strong className="font-semibold text-slate-900">
                       H-{selectedCatering.cutoffHours} jam
                     </strong>{' '}
-                    sebelum jam pengantaran
+                    sebelum pengantaran
                   </dd>
                 </div>
               </div>
             </dl>
           </section>
 
-          {/* Slot & Harga Dasar */}
-          <section className="px-4 py-5 space-y-3">
-            <h2 className="text-base font-bold text-slate-900">Slot Pengantaran &amp; Harga Dasar</h2>
-            <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+          {/* Kartu Slot Pengantaran & Harga Dasar */}
+          <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
+            <h2 className="text-sm font-bold text-slate-900">Slot Pengantaran &amp; Harga Dasar</h2>
+            <div className="divide-y divide-slate-100">
               {selectedCatering.slots.map((slot) => (
                 <div
                   key={slot.id}
-                  className={`px-3.5 py-3 flex items-center justify-between gap-3 ${
-                    slot.active ? 'bg-white' : 'bg-slate-50'
-                  }`}
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                 >
                   <div>
                     <p
                       className={`text-sm font-semibold ${
-                        slot.active ? 'text-slate-900' : 'text-slate-500'
+                        slot.active ? 'text-slate-900' : 'text-slate-400'
                       }`}
                     >
                       Makan {slot.label}
                     </p>
-                    <p className="text-xs text-slate-600 tabular-nums">
-                      Diantar sekitar pukul {slot.time} WIB
+                    <p className="text-xs text-slate-500 tabular-nums">
+                      Estimasi antar pukul {slot.time} WIB
                     </p>
                   </div>
                   {slot.active ? (
-                    <span className="text-sm font-semibold text-slate-900 tabular-nums">
+                    <span className="text-sm font-bold text-brand-orange tabular-nums">
                       {formatRupiah(slot.price)}/porsi
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-sm bg-slate-200 text-slate-700 text-[11px] font-medium">
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">
                       Tidak Tersedia
                     </span>
                   )}
@@ -309,11 +351,15 @@ export default function ExplorePage() {
             </div>
           </section>
 
-          {/* Varian Paket & Contoh Menu */}
-          <section className="px-4 py-5 space-y-3.5">
-            <h2 className="text-base font-bold text-slate-900">Varian Paket &amp; Contoh Menu</h2>
+          {/* Kartu Varian Paket & Contoh Menu */}
+          <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3.5">
+            <h2 className="text-sm font-bold text-slate-900">Varian Paket &amp; Contoh Menu</h2>
 
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih varian menu">
+            <div
+              className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"
+              role="tablist"
+              aria-label="Pilih varian menu"
+            >
               {activeVariants.map((variant) => {
                 const isSelected = currentPreviewVariant?.id === variant.id;
                 const deltaText =
@@ -328,14 +374,18 @@ export default function ExplorePage() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setPreviewVariantId(variant.id)}
-                    className={`min-h-[40px] px-3 py-2 rounded-md border text-left transition-colors duration-150 cursor-pointer ${
+                    className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl border text-left transition-colors duration-150 cursor-pointer ${
                       isSelected
-                        ? 'border-brand-amber-strong bg-amber-50/80 text-slate-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-brand-orange bg-orange-50 text-slate-900'
+                        : 'border-slate-200 bg-canvas text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="block text-xs font-semibold">{variant.name}</span>
-                    <span className="block text-[11px] text-slate-600 tabular-nums">
+                    <span className="block text-xs font-bold whitespace-nowrap">{variant.name}</span>
+                    <span
+                      className={`block text-[11px] tabular-nums whitespace-nowrap ${
+                        isSelected ? 'text-brand-orange font-semibold' : 'text-slate-500'
+                      }`}
+                    >
                       {deltaText}
                     </span>
                   </button>
@@ -344,14 +394,26 @@ export default function ExplorePage() {
             </div>
 
             {currentPreviewVariant && (
-              <div className="space-y-3 pt-1">
+              <div className="space-y-3">
+                <figure className="space-y-1.5">
+                  <FoodPhoto
+                    src={previewImg.src}
+                    alt={previewImg.alt}
+                    className="w-full h-40 object-cover rounded-xl bg-slate-100"
+                  />
+                  <figcaption className="text-[11px] text-slate-500">
+                    Ilustrasi penyajian varian {currentPreviewVariant.name}
+                  </figcaption>
+                </figure>
+
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {currentPreviewVariant.description}
                 </p>
-                <div className="border border-slate-200 rounded-lg divide-y divide-slate-100">
+
+                <div className="rounded-xl bg-canvas divide-y divide-slate-200/70">
                   {currentPreviewVariant.sampleMenu.map((row) => (
-                    <div key={row.day} className="px-3.5 py-2.5 flex items-start gap-3 text-xs">
-                      <span className="w-14 shrink-0 font-semibold text-slate-900">{row.day}</span>
+                    <div key={row.day} className="px-3 py-2.5 flex items-start gap-3 text-xs">
+                      <span className="w-12 shrink-0 font-bold text-slate-900">{row.day}</span>
                       <span className="text-slate-700 leading-relaxed">{row.menu}</span>
                     </div>
                   ))}
@@ -361,13 +423,13 @@ export default function ExplorePage() {
           </section>
         </div>
 
-        {/* Sticky Footer CTA dengan Pengecekan BR-01 & BR-06 */}
-        <footer className="sticky bottom-0 bg-white border-t border-slate-200 p-4 space-y-2.5">
+        {/* Sticky Bottom CTA Bar (BR-01 & BR-06) */}
+        <footer className="sticky bottom-0 z-20 bg-white border-t border-slate-200 px-4 py-3 shadow-[0_-6px_18px_rgba(15,23,42,0.06)] space-y-2.5">
           {!subscribeEligibility.allowed ? (
             <>
               <div
                 role="status"
-                className="rounded-lg bg-rose-50 border border-rose-200 p-3 flex items-start gap-2.5"
+                className="rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-start gap-2.5"
               >
                 <Lock className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
@@ -378,7 +440,7 @@ export default function ExplorePage() {
                     <button
                       type="button"
                       onClick={() => setStudentTab('subs')}
-                      className="text-xs font-semibold text-rose-800 underline underline-offset-2 hover:text-rose-950 cursor-pointer"
+                      className="text-xs font-bold text-rose-800 underline underline-offset-2 hover:text-rose-950 cursor-pointer"
                     >
                       Lihat Langganan Aktif Saya
                     </button>
@@ -388,7 +450,7 @@ export default function ExplorePage() {
               <button
                 type="button"
                 disabled
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-md bg-slate-200 text-slate-500 font-semibold text-sm cursor-not-allowed"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm cursor-not-allowed"
               >
                 Langganan Paket Ini
               </button>
@@ -396,13 +458,13 @@ export default function ExplorePage() {
           ) : (
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] text-slate-600">Kisaran harga</p>
+                <p className="text-[11px] text-slate-500">Mulai dari</p>
                 <p className="text-sm font-bold text-slate-900 tabular-nums">{priceRange.label}</p>
               </div>
               <button
                 type="button"
                 onClick={openCheckout}
-                className="min-h-[46px] px-5 py-2.5 rounded-md bg-brand-amber-strong hover:bg-amber-800 text-white font-semibold text-sm transition-colors duration-150 cursor-pointer"
+                className="min-h-[46px] px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white font-bold text-sm transition-colors duration-150 cursor-pointer shadow-xs"
               >
                 Langganan Paket Ini
               </button>
@@ -414,43 +476,52 @@ export default function ExplorePage() {
   }
 
   // =========================================================
-  // VIEW 3: CHECKOUT & ATUR MENU RINGKAS
+  // VIEW 3: CHECKOUT & ATUR MENU (SELECTABLE CARDS + STICKY BAR)
   // =========================================================
   if (view === 'checkout' && selectedCatering && quote) {
     const activeVariants = selectedCatering.variants.filter((v) => v.active !== false);
+    const displayMeta = getCateringDisplayMeta(selectedCatering);
+    const checkoutImg = getVariantImageMeta(selectedCatering.id, quote.variant);
     const otherCreditsCount = studentPortionCredits
       .filter((c) => c.cateringId !== selectedCatering.id)
       .reduce((sum, c) => sum + c.count, 0);
 
     return (
-      <div className="flex-1 flex flex-col bg-white">
-        <header className="sticky top-0 z-20 bg-white border-b border-slate-200 px-3 py-2.5 flex items-center gap-2">
+      <div className="flex-1 flex flex-col bg-canvas">
+        {/* Hero Compact dengan Floating Back */}
+        <div className="relative h-36 w-full bg-slate-200 shrink-0 overflow-hidden">
+          <FoodPhoto
+            src={checkoutImg.src || displayMeta.image}
+            alt={checkoutImg.alt}
+            className="w-full h-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent"
+          />
+
           <button
             type="button"
             onClick={() => setView('detail')}
-            className="min-h-[40px] px-2.5 py-1.5 rounded-md text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
+            aria-label="Kembali ke detail katering"
+            className="absolute top-3 left-3 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-900 shadow-md inline-flex items-center justify-center transition-colors duration-150 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            Atur Paket Langganan
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-        </header>
+
+          <div className="absolute bottom-3 left-4 right-4 text-white">
+            <h1 className="text-lg font-bold leading-tight">{selectedCatering.name}</h1>
+            <p className="text-xs text-orange-100 mt-0.5">
+              Atur paket langganan &amp; jadwal antar kos
+            </p>
+          </div>
+        </div>
 
         <form onSubmit={handleCheckoutSubmit} noValidate className="flex-1 flex flex-col">
-          <div className="flex-1 divide-y divide-slate-200">
-            {/* Ringkasan Mitra */}
-            <div className="px-4 py-3.5 bg-slate-50 flex items-center justify-between gap-2">
-              <div>
-                <h1 className="text-base font-bold text-slate-900">{selectedCatering.name}</h1>
-                <p className="text-xs text-slate-600">{selectedCatering.operationalLabel}</p>
-              </div>
-              <span className="text-xs font-medium text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-full">
-                {selectedCatering.area}
-              </span>
-            </div>
-
+          <div className="flex-1 px-3.5 py-3.5 space-y-3 pb-8">
             {/* 1. Pilih Periode */}
-            <section className="px-4 py-5 space-y-3">
-              <h2 className="text-sm font-bold text-slate-900">Periode Langganan</h2>
+            <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
+              <h2 className="text-sm font-bold text-slate-900">1. Pilih Periode Langganan</h2>
               <div className="grid grid-cols-2 gap-2.5">
                 {PERIOD_OPTIONS.map((opt) => {
                   const isSelected = periodId === opt.id;
@@ -460,35 +531,44 @@ export default function ExplorePage() {
                       type="button"
                       onClick={() => setPeriodId(opt.id)}
                       aria-pressed={isSelected}
-                      className={`min-h-[60px] p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
+                      className={`min-h-[68px] p-3 rounded-xl border-2 text-left transition-colors duration-150 cursor-pointer relative ${
                         isSelected
-                          ? 'border-brand-amber-strong bg-amber-50/80 text-slate-900'
+                          ? 'border-brand-orange bg-orange-50/70 text-slate-900'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      <span className="block text-sm font-bold">{opt.label}</span>
-                      <span className="block text-xs text-slate-600 mt-0.5 tabular-nums">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-sm font-bold">{opt.label}</span>
+                        <span
+                          className={`w-4 h-4 rounded-full inline-flex items-center justify-center ${
+                            isSelected ? 'bg-brand-orange text-white' : 'border border-slate-300'
+                          }`}
+                        >
+                          {isSelected && <Check className="w-3 h-3" aria-hidden="true" />}
+                        </span>
+                      </div>
+                      <span className="block text-[11px] text-slate-600 mt-1 tabular-nums">
                         {opt.activeDays} hari aktif · Maks. {opt.maxSkip} skip
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed tabular-nums">
+              <p className="text-xs text-slate-600 leading-relaxed tabular-nums bg-canvas rounded-xl px-3 py-2">
                 Periode aktif:{' '}
-                <strong className="font-semibold text-slate-800">
+                <strong className="font-semibold text-slate-900">
                   {formatDateIndo(quote.startDate, { includeDay: false })} –{' '}
                   {formatDateIndo(quote.endDate, { includeDay: false })}
                 </strong>{' '}
-                (dimulai Hari Ini, hari libur mitra otomatis dilewati).
+                (hari libur mitra otomatis dilewati).
               </p>
             </section>
 
-            {/* 2. Pilih Slot Makan */}
-            <section className="px-4 py-5 space-y-3">
+            {/* 2. Pilih Slot Makan (Interactive Selectable Cards) */}
+            <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
               <div className="flex items-baseline justify-between gap-2">
-                <h2 className="text-sm font-bold text-slate-900">Slot Makan Harian</h2>
-                <span className="text-xs text-slate-600">Bisa pilih lebih dari 1</span>
+                <h2 className="text-sm font-bold text-slate-900">2. Slot Makan Harian</h2>
+                <span className="text-[11px] text-slate-500">Pilih 1 atau lebih</span>
               </div>
 
               <div className="space-y-2">
@@ -503,12 +583,12 @@ export default function ExplorePage() {
                     return (
                       <div
                         key={slot.id}
-                        className="px-3.5 py-3 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between opacity-75"
+                        className="px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between opacity-70"
                       >
                         <span className="text-sm text-slate-500">
-                          {slot.label} ({slot.time} WIB)
+                          Makan {slot.label} ({slot.time} WIB)
                         </span>
-                        <span className="text-xs font-medium text-slate-500">Slot Nonaktif</span>
+                        <span className="text-[11px] font-medium text-slate-500">Nonaktif</span>
                       </div>
                     );
                   }
@@ -517,32 +597,46 @@ export default function ExplorePage() {
                     <label
                       key={slot.id}
                       htmlFor={`slot-check-${slot.id}`}
-                      className={`min-h-[48px] px-3.5 py-3 rounded-lg border flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer ${
+                      className={`min-h-[56px] px-3.5 py-3 rounded-xl border-2 flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer ${
                         checked
-                          ? 'border-brand-amber-strong bg-amber-50/70'
+                          ? 'border-brand-orange bg-orange-50/70'
                           : 'border-slate-200 bg-white hover:bg-slate-50'
                       }`}
                     >
+                      <input
+                        id={`slot-check-${slot.id}`}
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleCheckoutSlot(slot.id)}
+                        className="sr-only"
+                      />
                       <div className="flex items-center gap-3">
-                        <input
-                          id={`slot-check-${slot.id}`}
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleCheckoutSlot(slot.id)}
-                          className="w-4 h-4 accent-amber-700 rounded cursor-pointer"
-                        />
+                        <span
+                          aria-hidden="true"
+                          className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                            checked
+                              ? 'bg-brand-orange text-white'
+                              : 'border-2 border-slate-300 bg-white'
+                          }`}
+                        >
+                          {checked && <Check className="w-3.5 h-3.5" />}
+                        </span>
                         <div>
-                          <span className="block text-sm font-semibold text-slate-900">
-                            {slot.label}
+                          <span className="block text-sm font-bold text-slate-900">
+                            Makan {slot.label}
                           </span>
-                          <span className="block text-xs text-slate-600 tabular-nums">
-                            Antar pukul {slot.time} WIB ·{' '}
+                          <span className="block text-[11px] text-slate-600 tabular-nums">
+                            Antar {slot.time} WIB ·{' '}
                             {slot.id === 'pagi' ? 'Mulai besok' : 'Mulai hari ini'}
                           </span>
                         </div>
                       </div>
-                      <span className="text-sm font-semibold text-slate-900 tabular-nums">
-                        {formatRupiah(adjustedPrice)}/porsi
+                      <span
+                        className={`text-sm font-bold tabular-nums ${
+                          checked ? 'text-brand-orange' : 'text-slate-900'
+                        }`}
+                      >
+                        {formatRupiah(adjustedPrice)}
                       </span>
                     </label>
                   );
@@ -558,38 +652,48 @@ export default function ExplorePage() {
             </section>
 
             {/* 3. Pilih Varian Paket & Preview Menu Senin–Jumat */}
-            <section className="px-4 py-5 space-y-3">
-              <h2 className="text-sm font-bold text-slate-900">Varian Paket &amp; Preview Menu</h2>
+            <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
+              <h2 className="text-sm font-bold text-slate-900">3. Varian Paket &amp; Contoh Menu</h2>
 
               <div className="space-y-2">
                 {activeVariants.map((variant) => {
                   const isSelected = quote.variant?.id === variant.id;
                   const deltaLabel =
                     variant.priceDelta === 0
-                      ? 'Harga dasar'
+                      ? 'Standar'
                       : `${formatRupiah(variant.priceDelta, { showPlus: true })}/porsi`;
 
                   return (
                     <label
                       key={variant.id}
                       htmlFor={`variant-radio-${variant.id}`}
-                      className={`min-h-[48px] px-3.5 py-3 rounded-lg border flex items-start justify-between gap-3 transition-colors duration-150 cursor-pointer ${
+                      className={`min-h-[54px] px-3.5 py-3 rounded-xl border-2 flex items-start justify-between gap-3 transition-colors duration-150 cursor-pointer ${
                         isSelected
-                          ? 'border-brand-amber-strong bg-amber-50/70'
+                          ? 'border-brand-orange bg-orange-50/70'
                           : 'border-slate-200 bg-white hover:bg-slate-50'
                       }`}
                     >
+                      <input
+                        id={`variant-radio-${variant.id}`}
+                        type="radio"
+                        name="catering-variant"
+                        checked={isSelected}
+                        onChange={() => setSelectedVariantId(variant.id)}
+                        className="sr-only"
+                      />
                       <div className="flex items-start gap-3">
-                        <input
-                          id={`variant-radio-${variant.id}`}
-                          type="radio"
-                          name="catering-variant"
-                          checked={isSelected}
-                          onChange={() => setSelectedVariantId(variant.id)}
-                          className="w-4 h-4 mt-0.5 accent-amber-700 cursor-pointer"
-                        />
+                        <span
+                          aria-hidden="true"
+                          className={`w-5 h-5 mt-0.5 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected
+                              ? 'bg-brand-orange text-white'
+                              : 'border-2 border-slate-300 bg-white'
+                          }`}
+                        >
+                          {isSelected && <Check className="w-3.5 h-3.5" />}
+                        </span>
                         <div>
-                          <span className="block text-sm font-semibold text-slate-900">
+                          <span className="block text-sm font-bold text-slate-900">
                             {variant.name}
                           </span>
                           <span className="block text-xs text-slate-600 mt-0.5 leading-relaxed">
@@ -597,7 +701,11 @@ export default function ExplorePage() {
                           </span>
                         </div>
                       </div>
-                      <span className="shrink-0 text-xs font-semibold text-slate-800 tabular-nums">
+                      <span
+                        className={`shrink-0 text-xs font-bold tabular-nums ${
+                          isSelected ? 'text-brand-orange' : 'text-slate-700'
+                        }`}
+                      >
                         {deltaLabel}
                       </span>
                     </label>
@@ -606,17 +714,15 @@ export default function ExplorePage() {
               </div>
 
               {quote.variant && (
-                <div className="pt-1 space-y-2">
-                  <p className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                    <Utensils className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
-                    Contoh Menu Senin–Jumat ({quote.variant.name})
+                <div className="pt-1 space-y-2.5">
+                  <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Utensils className="w-3.5 h-3.5 text-brand-orange" aria-hidden="true" />
+                    Preview Menu Senin–Jumat ({quote.variant.name})
                   </p>
-                  <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 bg-slate-50/50">
+                  <div className="rounded-xl bg-canvas divide-y divide-slate-200/70">
                     {quote.variant.sampleMenu.map((item) => (
                       <div key={item.day} className="px-3 py-2 flex items-start gap-2.5 text-xs">
-                        <span className="w-12 shrink-0 font-semibold text-slate-800">
-                          {item.day}
-                        </span>
+                        <span className="w-12 shrink-0 font-bold text-slate-800">{item.day}</span>
                         <span className="text-slate-700 leading-relaxed">{item.menu}</span>
                       </div>
                     ))}
@@ -625,11 +731,11 @@ export default function ExplorePage() {
               )}
             </section>
 
-            {/* 4. Preferensi Cepat */}
-            <section className="px-4 py-5 space-y-3">
+            {/* 4. Preferensi Cepat (Selectable Pills) */}
+            <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3">
               <div className="flex items-baseline justify-between gap-2">
-                <h2 className="text-sm font-bold text-slate-900">Preferensi Menu</h2>
-                <span className="text-xs text-slate-600">Opsional</span>
+                <h2 className="text-sm font-bold text-slate-900">4. Preferensi Menu</h2>
+                <span className="text-[11px] text-slate-500">Opsional</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {PREFERENCE_OPTIONS.map((pref) => {
@@ -640,10 +746,10 @@ export default function ExplorePage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => togglePreference(pref)}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-full border-2 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                         active
-                          ? 'border-brand-amber-strong bg-amber-100/90 text-amber-950 font-semibold'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-brand-orange bg-brand-orange text-white'
+                          : 'border-slate-200 bg-canvas text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       {active && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -655,8 +761,8 @@ export default function ExplorePage() {
             </section>
 
             {/* 5. Alamat Pengantaran Kos */}
-            <section className="px-4 py-5 space-y-3.5">
-              <h2 className="text-sm font-bold text-slate-900">Alamat Pengantaran Kos</h2>
+            <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-3.5">
+              <h2 className="text-sm font-bold text-slate-900">5. Alamat Pengantaran Kos</h2>
 
               <div className="space-y-1.5">
                 <label
@@ -677,8 +783,8 @@ export default function ExplorePage() {
                   }}
                   aria-invalid={Boolean(formErrors.address)}
                   placeholder="Contoh: Kos Putra Melati, Jl. Gondang Raya No. 14, Tembalang"
-                  className={`w-full rounded-md border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 bg-white ${
-                    formErrors.address ? 'border-rose-600' : 'border-slate-300'
+                  className={`w-full rounded-xl border px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 bg-canvas focus:bg-white ${
+                    formErrors.address ? 'border-rose-600' : 'border-slate-200'
                   }`}
                 />
                 {formErrors.address && (
@@ -702,78 +808,101 @@ export default function ExplorePage() {
                   value={dropoffNote}
                   onChange={(e) => setDropoffNote(e.target.value)}
                   placeholder="Contoh: Titip rak depan kamar 4"
-                  className="w-full min-h-[42px] rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 bg-white"
+                  className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 bg-canvas focus:bg-white"
                 />
               </div>
             </section>
 
             {/* 6. Saldo Kredit Porsi (BR-03) */}
             {(quote.maxUsableCredits > 0 || otherCreditsCount > 0) && (
-              <section className="px-4 py-4 space-y-2">
-                <h2 className="text-sm font-bold text-slate-900">Saldo Kredit Porsi</h2>
+              <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-2.5">
+                <h2 className="text-sm font-bold text-slate-900">Voucher Saldo Kredit Porsi</h2>
                 {quote.maxUsableCredits > 0 ? (
                   <label
                     htmlFor="toggle-use-credits"
-                    className="p-3 rounded-lg border border-amber-300 bg-amber-50/70 flex items-start justify-between gap-3 cursor-pointer"
+                    className={`p-3.5 rounded-xl border-2 flex items-start justify-between gap-3 cursor-pointer transition-colors ${
+                      useCredits
+                        ? 'border-brand-orange bg-orange-50/70'
+                        : 'border-slate-200 bg-canvas'
+                    }`}
                   >
+                    <input
+                      id="toggle-use-credits"
+                      type="checkbox"
+                      checked={useCredits}
+                      onChange={(e) => setUseCredits(e.target.checked)}
+                      className="sr-only"
+                    />
                     <div className="flex items-start gap-2.5">
-                      <input
-                        id="toggle-use-credits"
-                        type="checkbox"
-                        checked={useCredits}
-                        onChange={(e) => setUseCredits(e.target.checked)}
-                        className="w-4 h-4 mt-0.5 accent-amber-700 cursor-pointer"
-                      />
+                      <span
+                        aria-hidden="true"
+                        className={`w-5 h-5 mt-0.5 rounded-full inline-flex items-center justify-center shrink-0 ${
+                          useCredits
+                            ? 'bg-brand-orange text-white'
+                            : 'border-2 border-slate-300 bg-white'
+                        }`}
+                      >
+                        {useCredits && <Check className="w-3.5 h-3.5" />}
+                      </span>
                       <div>
-                        <span className="block text-xs font-semibold text-slate-900">
-                          Gunakan {quote.maxUsableCredits} Kredit Porsi pada slot yang cocok
+                        <span className="block text-xs font-bold text-slate-900">
+                          Pakai {quote.maxUsableCredits} Kredit Porsi (-
+                          {formatRupiah(quote.maxCreditDiscount)})
                         </span>
-                        <span className="block text-[11px] text-slate-700 mt-0.5">
-                          Potongan langsung {formatRupiah(quote.maxCreditDiscount)} untuk{' '}
-                          {selectedCatering.name}.
+                        <span className="block text-[11px] text-slate-600 mt-0.5">
+                          Otomatis memotong harga untuk slot yang cocok di {selectedCatering.name}.
                         </span>
                       </div>
                     </div>
-                    <Sparkles className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+                    <Sparkles className="w-4 h-4 text-brand-orange shrink-0" aria-hidden="true" />
                   </label>
                 ) : (
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Anda memiliki {otherCreditsCount} kredit porsi di mitra/slot lain. Kredit hanya
-                    dapat dipakai pada mitra dan slot makan yang sama.
+                    berlaku untuk mitra dan slot yang sama.
                   </p>
                 )}
               </section>
             )}
 
             {/* 7. Ringkasan Biaya (BR-03) */}
-            <section className="px-4 py-5 space-y-3 bg-slate-50/70">
+            <section className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 space-y-2.5">
               <h2 className="text-sm font-bold text-slate-900">Ringkasan Pembayaran</h2>
               <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between text-slate-700">
+                <div className="flex items-center justify-between text-slate-600">
                   <span>
-                    Subtotal Porsi ({quote.totalPortions} porsi · {quote.periodMeta.activeDays} hari)
+                    Subtotal ({quote.totalPortions} porsi · {quote.periodMeta.activeDays} hari)
                   </span>
-                  <span className="font-medium tabular-nums">{formatRupiah(quote.subtotal)}</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {formatRupiah(quote.subtotal)}
+                  </span>
                 </div>
 
                 {quote.creditDiscount > 0 && (
-                  <div className="flex items-center justify-between text-emerald-800 font-medium">
+                  <div className="flex items-center justify-between text-emerald-700 font-semibold">
                     <span>Potongan Kredit Porsi ({quote.appliedCreditCount} slot)</span>
                     <span className="tabular-nums">-{formatRupiah(quote.creditDiscount)}</span>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between text-slate-700">
+                <div className="flex items-center justify-between text-slate-600">
                   <span>Biaya Layanan Aplikasi</span>
-                  <span className="font-medium tabular-nums">{formatRupiah(quote.serviceFee)}</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {formatRupiah(quote.serviceFee)}
+                  </span>
                 </div>
 
-                <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between text-sm font-bold text-slate-900">
+                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-slate-900">
                   <span>Total Bayar</span>
-                  <span className="text-base tabular-nums font-display">
+                  <span className="text-base text-brand-orange tabular-nums font-display">
                     {formatRupiah(quote.totalPayable)}
                   </span>
                 </div>
+              </div>
+
+              <div className="pt-1 flex items-center gap-1.5 text-[11px] text-emerald-800">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Dilindungi sistem Escrow QRIS PorsiKu</span>
               </div>
 
               {formErrors.submit && (
@@ -781,14 +910,25 @@ export default function ExplorePage() {
                   {formErrors.submit}
                 </p>
               )}
-
-              <button
-                type="submit"
-                className="w-full min-h-[48px] mt-1 px-4 py-3 rounded-md bg-brand-amber-strong hover:bg-amber-800 text-white font-semibold text-sm transition-colors duration-150 cursor-pointer tabular-nums"
-              >
-                Bayar dengan QRIS · {formatRupiah(quote.totalPayable)}
-              </button>
             </section>
+          </div>
+
+          {/* Sticky Bottom Checkout Bar ala GoFood */}
+          <div className="sticky bottom-0 z-20 bg-white border-t border-slate-200 px-4 py-3 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] text-slate-500 truncate">
+                Total (incl. layanan {formatRupiah(quote.serviceFee)})
+              </p>
+              <p className="text-lg font-bold text-slate-900 tabular-nums font-display leading-tight">
+                {formatRupiah(quote.totalPayable)}
+              </p>
+            </div>
+            <button
+              type="submit"
+              className="shrink-0 min-h-[46px] px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white font-bold text-sm transition-colors duration-150 cursor-pointer shadow-xs"
+            >
+              Lanjut Bayar QRIS
+            </button>
           </div>
         </form>
 
@@ -808,26 +948,45 @@ export default function ExplorePage() {
   }
 
   // =========================================================
-  // VIEW 1: DAFTAR MARKETPLACE KATERING (DEFAULT)
+  // VIEW 1: MARKETPLACE HOME (GOFOOD-INSPIRED)
   // =========================================================
   return (
-    <div className="flex-1 flex flex-col bg-white">
-      {/* Header & Pencarian */}
-      <header className="px-4 pt-4 pb-3.5 border-b border-slate-200 space-y-3 bg-white">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Eksplor Katering</h1>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Langganan makan harian mahasiswa area UNDIP Tembalang &amp; Banyumanik
-          </p>
+    <div className="flex-1 flex flex-col bg-canvas pb-6">
+      {/* Header Lokasi, Pill Search Bar, & Scrollable Filter Chips */}
+      <header className="bg-white px-4 pt-3.5 pb-3.5 border-b border-slate-200/80 space-y-3">
+        {/* Bar Lokasi Antar */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setStudentTab('profile')}
+            className="flex items-center gap-2 min-w-0 text-left group cursor-pointer"
+          >
+            <span className="w-8 h-8 rounded-full bg-orange-50 text-brand-orange inline-flex items-center justify-center shrink-0">
+              <MapPin className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <span className="block text-[11px] font-medium text-slate-500 leading-none">
+                Antar ke
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 mt-0.5 truncate max-w-[235px]">
+                Tembalang, Semarang
+                <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+              </span>
+            </div>
+          </button>
+
+          <span className="shrink-0 font-display text-sm font-bold text-brand-orange">
+            PorsiKu
+          </span>
         </div>
 
-        {/* Input Pencarian */}
+        {/* Search Bar Berbentuk Pill */}
         <div className="relative">
           <label htmlFor="explore-search" className="sr-only">
             Cari mitra katering atau menu
           </label>
           <Search
-            className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -835,24 +994,28 @@ export default function ExplorePage() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nama katering atau menu..."
-            className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-md border border-slate-300 bg-slate-50 focus:bg-white text-sm text-slate-900 placeholder:text-slate-500"
+            placeholder="Mau langganan makan apa hari ini?"
+            className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-full border border-slate-200 bg-canvas focus:bg-white text-sm text-slate-900 placeholder:text-slate-500"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Hapus kata kunci pencarian"
-              className="w-7 h-7 rounded-md text-slate-500 hover:text-slate-800 absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center cursor-pointer"
+              className="w-7 h-7 rounded-full text-slate-500 hover:text-slate-800 absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Filter Wilayah & Slot */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Filter wilayah">
+        {/* Filter Chips Horizontal Scrollable */}
+        <div className="w-full overflow-hidden">
+          <div
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+            role="group"
+            aria-label="Filter wilayah dan slot makan"
+          >
             {AREA_FILTERS.map((area) => {
               const active = areaFilter === area;
               return (
@@ -861,19 +1024,19 @@ export default function ExplorePage() {
                   type="button"
                   onClick={() => setAreaFilter(area)}
                   aria-pressed={active}
-                  className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                     active
                       ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      : 'bg-canvas text-slate-700 border border-slate-200 hover:bg-slate-200/70'
                   }`}
                 >
                   {area === 'Semua' ? 'Semua Wilayah' : area}
                 </button>
               );
             })}
-          </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Filter slot makan">
+            <span aria-hidden="true" className="w-px h-5 bg-slate-200 shrink-0" />
+
             {SLOT_FILTERS.map((slot) => {
               const active = slotFilter === slot.id;
               return (
@@ -882,9 +1045,9 @@ export default function ExplorePage() {
                   type="button"
                   onClick={() => setSlotFilter(slot.id)}
                   aria-pressed={active}
-                  className={`min-h-[32px] px-2.5 py-1 rounded-full border text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap min-h-[34px] px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                     active
-                      ? 'border-brand-amber-strong bg-amber-50 text-amber-950 font-semibold'
+                      ? 'border-brand-orange bg-orange-50 text-brand-orange'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -896,139 +1059,197 @@ export default function ExplorePage() {
         </div>
       </header>
 
-      {/* Banner Konfirmasi Pembayaran Baru Saja Berhasil */}
-      {checkoutSuccessInfo && (
-        <div
-          role="status"
-          className="px-4 py-3.5 bg-emerald-50 border-b border-emerald-200 flex items-start justify-between gap-3"
-        >
-          <div className="flex items-start gap-2.5">
-            <CheckCircle2
-              className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-emerald-950">
-                Pembayaran {formatRupiah(checkoutSuccessInfo.totalPaid)} Lunas!
-              </p>
-              <p className="text-xs text-emerald-900 leading-relaxed">
-                Paket {checkoutSuccessInfo.periodLabel} di{' '}
-                <strong>{checkoutSuccessInfo.cateringName}</strong> sudah aktif dan jadwal makan
-                telah terbentuk.
-              </p>
-              <button
-                type="button"
-                onClick={() => setStudentTab('schedule')}
-                className="text-xs font-semibold text-emerald-900 underline underline-offset-2 hover:text-emerald-950 cursor-pointer"
-              >
-                Buka Jadwal Makan Sekarang →
-              </button>
+      <div className="px-3.5 pt-3.5 space-y-3.5">
+        {/* Banner Konfirmasi Pembayaran Berhasil */}
+        {checkoutSuccessInfo && (
+          <div
+            role="status"
+            className="rounded-2xl p-3.5 bg-emerald-50 border border-emerald-200 flex items-start justify-between gap-2.5 shadow-xs"
+          >
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2
+                className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-emerald-950">
+                  Pembayaran {formatRupiah(checkoutSuccessInfo.totalPaid)} Lunas!
+                </p>
+                <p className="text-xs text-emerald-900 leading-relaxed">
+                  Langganan {checkoutSuccessInfo.periodLabel} di{' '}
+                  <strong>{checkoutSuccessInfo.cateringName}</strong> sudah aktif.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setStudentTab('schedule')}
+                  className="text-xs font-bold text-emerald-900 underline underline-offset-2 cursor-pointer"
+                >
+                  Buka Jadwal Makan Sekarang →
+                </button>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setCheckoutSuccessInfo(null)}
+              aria-label="Tutup pesan konfirmasi"
+              className="w-7 h-7 rounded-full text-emerald-800 hover:bg-emerald-100 inline-flex items-center justify-center cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setCheckoutSuccessInfo(null)}
-            aria-label="Tutup pesan konfirmasi"
-            className="w-7 h-7 rounded text-emerald-800 hover:bg-emerald-100 inline-flex items-center justify-center cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
+        )}
 
-      {/* Indikator Ringkas jika Sudah Punya Langganan Aktif (BR-01) */}
-      {activeStudentSubscription && !checkoutSuccessInfo && (
-        <div className="px-4 py-2.5 bg-amber-50/70 border-b border-amber-200 flex items-center justify-between gap-2 text-xs">
-          <span className="text-slate-800 truncate">
-            Aktif di <strong>{activeStudentSubscription.cateringName}</strong>
+        {/* Indikator Langganan Aktif (BR-01) */}
+        {activeStudentSubscription && !checkoutSuccessInfo && (
+          <div className="rounded-2xl px-3.5 py-2.5 bg-white border border-emerald-200 shadow-xs flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-2 text-slate-800 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                Aktif di <strong>{activeStudentSubscription.cateringName}</strong>
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setStudentTab('schedule')}
+              className="shrink-0 font-bold text-brand-orange hover:underline cursor-pointer"
+            >
+              Lihat Jadwal →
+            </button>
+          </div>
+        )}
+
+        {/* 1 Banner Ringkas Keunggulan PorsiKu */}
+        <section
+          aria-label="Keunggulan layanan PorsiKu"
+          className="rounded-2xl p-4 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-[0_6px_18px_-6px_rgba(234,88,12,0.45)] flex items-center gap-3"
+        >
+          <div className="w-10 h-10 rounded-xl bg-white/15 inline-flex items-center justify-center shrink-0">
+            <Sparkles className="w-5 h-5 text-amber-200" aria-hidden="true" />
+          </div>
+          <div className="space-y-0.5 min-w-0">
+            <h1 className="text-sm font-bold leading-snug text-white">
+              Langganan fleksibel · Skip <span className="whitespace-nowrap">H-12 jam</span> dapat kredit porsi
+            </h1>
+            <p className="text-[11px] text-orange-100 leading-relaxed">
+              Menu rumahan &amp; sehat diantar rutin ke kos, aman dengan Escrow QRIS.
+            </p>
+          </div>
+        </section>
+
+        {/* Daftar Kartu Mitra Katering dengan Foto Makanan Nyata */}
+        <div className="flex items-baseline justify-between px-0.5">
+          <h2 className="text-base font-bold text-slate-900">Pilihan Katering Terdekat</h2>
+          <span className="text-xs text-slate-500 tabular-nums">
+            {filteredCaterings.length} mitra
           </span>
-          <button
-            type="button"
-            onClick={() => setStudentTab('schedule')}
-            className="shrink-0 font-semibold text-amber-900 hover:underline cursor-pointer"
-          >
-            Lihat Jadwal →
-          </button>
         </div>
-      )}
 
-      {/* Daftar Mitra Katering */}
-      {filteredCaterings.length === 0 ? (
-        <div className="flex-1 px-6 py-14 text-center space-y-3">
-          <p className="text-sm font-semibold text-slate-900">
-            Tidak ada katering yang sesuai filter
-          </p>
-          <p className="text-xs text-slate-600">
-            Coba ubah wilayah atau slot makan untuk melihat daftar mitra lainnya.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setAreaFilter('Semua');
-              setSlotFilter('all');
-            }}
-            className="min-h-[40px] px-4 py-2 rounded-md border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
-          >
-            Atur Ulang Filter
-          </button>
-        </div>
-      ) : (
-        <div className="divide-y divide-slate-200">
-          {filteredCaterings.map((catering) => {
-            const priceRange = getCateringPriceRange(catering);
-            const activeSlotLabels = catering.slots
-              .filter((s) => s.active)
-              .map((s) => s.label)
-              .join(' · ');
-            const isSubscribedHere = activeStudentSubscription?.cateringId === catering.id;
+        {filteredCaterings.length === 0 ? (
+          <div className="bg-white rounded-2xl p-8 text-center space-y-3 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)]">
+            <p className="text-sm font-bold text-slate-900">
+              Tidak ada katering yang sesuai filter
+            </p>
+            <p className="text-xs text-slate-600">
+              Coba ganti filter wilayah atau slot makan untuk melihat pilihan lainnya.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setAreaFilter('Semua');
+                setSlotFilter('all');
+              }}
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-brand-orange text-white text-xs font-bold cursor-pointer"
+            >
+              Atur Ulang Filter
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            {filteredCaterings.map((catering) => {
+              const priceRange = getCateringPriceRange(catering);
+              const displayMeta = getCateringDisplayMeta(catering);
+              const activeSlots = catering.slots.filter((s) => s.active);
+              const isSubscribedHere = activeStudentSubscription?.cateringId === catering.id;
 
-            return (
-              <button
-                key={catering.id}
-                type="button"
-                onClick={() => openDetail(catering.id)}
-                className="w-full px-4 py-4 text-left hover:bg-slate-50 transition-colors duration-150 cursor-pointer flex items-start justify-between gap-3"
-              >
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-base font-bold text-slate-900">{catering.name}</h2>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">
-                      {catering.area}
+              return (
+                <button
+                  key={catering.id}
+                  type="button"
+                  onClick={() => openDetail(catering.id)}
+                  className="w-full bg-white rounded-2xl overflow-hidden shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] border border-slate-200/70 hover:border-orange-300 text-left transition-colors duration-150 cursor-pointer block"
+                >
+                  {/* Foto Makanan 16:9 */}
+                  <div className="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden">
+                    <FoodPhoto
+                      src={displayMeta.image}
+                      alt={displayMeta.imageAlt}
+                      className="w-full h-full object-cover"
+                    />
+                    {/* Rating Badge */}
+                    <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-xs tabular-nums">
+                      <Star
+                        className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                        aria-hidden="true"
+                      />
+                      {displayMeta.rating.toFixed(1)}
                     </span>
-                    {isSubscribedHere && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-semibold">
-                        Aktif
+
+                    {/* Status Aktif atau Wilayah */}
+                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                      {isSubscribedHere && (
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold shadow-xs">
+                          Aktif
+                        </span>
+                      )}
+                      <span className="px-2.5 py-1 rounded-full bg-slate-950/75 text-white text-[11px] font-semibold">
+                        {catering.area}
                       </span>
-                    )}
+                    </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {catering.tagline}
-                  </p>
+                  {/* Body Kartu */}
+                  <div className="p-3.5 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-base font-bold text-slate-900 leading-snug">
+                        {catering.name}
+                      </h3>
+                      <ChevronRight
+                        className="w-4 h-4 text-slate-400 shrink-0 mt-1"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                  <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700">
-                    <span>{catering.operationalLabel.replace(' (Minggu libur)', '').replace(' (Sabtu–Minggu libur)', '')}</span>
-                    <span aria-hidden="true" className="text-slate-300">
-                      •
-                    </span>
-                    <span>Slot: {activeSlotLabels || 'Belum ada'}</span>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {catering.tagline}
+                    </p>
+
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <div className="space-y-0.5 min-w-0">
+                        <p className="text-[11px] text-slate-500">
+                          {catering.operationalLabel
+                            .replace(' (Minggu libur)', '')
+                            .replace(' (Sabtu–Minggu libur)', '')}
+                        </p>
+                        <p className="text-[11px] font-medium text-slate-700 truncate">
+                          Slot: {activeSlots.map((s) => s.label).join(' · ') || 'Belum ada'}
+                        </p>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <span className="block text-[10px] text-slate-500">Mulai dari</span>
+                        <span className="block text-sm font-bold text-brand-orange tabular-nums">
+                          {formatRupiah(priceRange.min)}/porsi
+                        </span>
+                      </div>
+                    </div>
                   </div>
-
-                  <p className="text-sm font-bold text-amber-900 tabular-nums pt-0.5">
-                    {priceRange.label}
-                  </p>
-                </div>
-
-                <ChevronRight
-                  className="w-5 h-5 text-slate-400 shrink-0 mt-1"
-                  aria-hidden="true"
-                />
-              </button>
-            );
-          })}
-        </div>
-      )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
