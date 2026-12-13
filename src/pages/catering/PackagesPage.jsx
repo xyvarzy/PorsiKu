@@ -193,7 +193,7 @@ export default function PackagesPage() {
             }}
             className="text-amber-300 hover:text-amber-200 font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
           >
-            Lihat di Mahasiswa
+            Lihat di Pelanggan
             <ExternalLink className="w-3 h-3" aria-hidden="true" />
           </button>
         </div>

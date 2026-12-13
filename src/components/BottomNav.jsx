@@ -64,7 +64,7 @@ export default function BottomNav() {
 
   return (
     <nav
-      aria-label={isStudent ? 'Navigasi Utama Mahasiswa' : 'Navigasi Utama Mitra Katering'}
+      aria-label={isStudent ? 'Navigasi Utama Pelanggan' : 'Navigasi Utama Mitra Katering'}
       className="shrink-0 bg-white border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.05)] px-1 pb-[env(safe-area-inset-bottom)] z-30"
     >
       <div className="grid grid-cols-4">

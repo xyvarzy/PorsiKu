@@ -54,7 +54,7 @@ export default function ProfilePage() {
   return (
     <div className="flex-1 flex flex-col bg-canvas pb-6">
       <header className="px-4 pt-4 pb-3.5 bg-white border-b border-slate-200/80">
-        <h1 className="text-xl font-bold text-slate-900">Profil Mahasiswa</h1>
+        <h1 className="text-xl font-bold text-slate-900">Profil Pelanggan</h1>
         <p className="text-xs text-slate-600 mt-0.5">
           Data pengantaran kos tersimpan dan panduan layanan PorsiKu
         </p>

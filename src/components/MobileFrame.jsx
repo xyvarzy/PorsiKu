@@ -36,7 +36,7 @@ export default function MobileFrame({ children, bottomNav }) {
               }`}
             >
               <User className="w-3 h-3 shrink-0" aria-hidden="true" />
-              Mode Mahasiswa
+              Mode Pelanggan
             </button>
             <button
               type="button"
