@@ -301,7 +301,7 @@ export default function ProductionPage({ onOpenProQris, onOpenSettings }) {
                   Skip Disetujui
                 </span>
                 <span className="block text-xl font-bold text-rose-700 tabular-nums font-display mt-0.5">
-                  &minus;{summary.approvedSkipCount}
+                  {summary.approvedSkipCount}
                 </span>
               </div>
               <div className="rounded-xl bg-console-navy text-white py-3 px-1.5">
